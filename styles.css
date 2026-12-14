@@ -1139,3 +1139,140 @@ div.ritual__desc { display: grid; gap: var(--sp-1); }
 }
 .seccion--noche .combos__foto img { box-shadow: 0 6px 22px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4); }
 .galeria__pista { margin-bottom: var(--sp-1); }
+
+/* =============================================================================
+   SEO Y DOS SALAS (diciembre 2026)
+   ========================================================================== */
+
+/* H1 de texto bajo el logo (antes el H1 era solo el logo) */
+h1.hero__sub { font-family: var(--f-cuerpo); line-height: 1.5; letter-spacing: 0.02em; }
+
+/* Nombre genérico bajo el nombre de marca de cada ritual */
+.ritual__tipo {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--f-cuerpo);
+  font-size: var(--fs--1);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--terra-bronce);
+}
+.ritual__sala { font-size: var(--fs--1); font-style: italic; opacity: 0.9; }
+
+/* ---------- Dónde nos encuentras ---------- */
+.visitanos__intro { margin: var(--sp-2) auto 0; font-size: var(--fs-1); }
+.salas { display: grid; gap: var(--sp-5); }
+.sala { display: grid; gap: var(--sp-3); align-content: start; }
+.sala__foto {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--foto-radio);
+  box-shadow: var(--foto-sombra);
+}
+.sala__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sala__foto--pendiente {
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, rgb(153 115 92 / 0.10), rgb(153 115 92 / 0.22));
+  box-shadow: none;
+  color: var(--terra-bronce);
+}
+.sala__foto--pendiente > svg { width: 70%; height: 80%; fill: var(--terra-bronce); }
+.sala__arco { fill: none; stroke: var(--terra-bronce); stroke-width: 1; opacity: 0.6; }
+.sala__texto { display: grid; gap: var(--sp-1); }
+.sala__ciudad {
+  font-size: var(--fs--1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terra-bronce);
+}
+.sala__nombre { font-family: var(--f-display); font-weight: 400; font-size: var(--fs-2); line-height: 1.2; }
+.sala__desc { max-width: 52ch; }
+.sala__datos { display: grid; gap: 0.6rem; margin-top: var(--sp-1); font-size: var(--fs--1); line-height: 1.55; }
+.sala__datos > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--sp-1); }
+.sala__datos dt { letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra-bronce); }
+.sala__datos address { font-style: normal; }
+.sala__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin-top: var(--sp-2); }
+.sala__mapa {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: var(--fs--1); letter-spacing: 0.08em; text-transform: uppercase;
+  text-underline-offset: 4px; text-decoration-color: var(--terra-bronce);
+}
+.salas__horario { margin: var(--sp-5) auto 0; text-align: center; font-size: var(--fs--1); line-height: 1.7; }
+.reserva--una { grid-template-columns: 1fr; justify-items: center; margin-top: var(--sp-4); }
+@media (min-width: 768px) {
+  .salas { grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
+  .reserva.reserva--una { grid-template-columns: 1fr; }
+}
+
+/* ---------- Menú de reserva (desplegable del botón «Reservar») ---------- */
+.reservar-menu {
+  position: fixed; z-index: 80;
+  width: min(22rem, calc(100vw - 32px));
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+  background: var(--terra-papel);
+  color: var(--terra-raiz);
+  border: 1px solid rgb(153 115 92 / 0.35);
+  border-radius: 2px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.28), 0 2px 8px rgb(0 0 0 / 0.12);
+}
+.reservar-menu[hidden] { display: none; }
+.reservar-menu__titulo {
+  font-family: var(--f-display);
+  font-size: var(--fs-1);
+  margin-bottom: var(--sp-1);
+  padding-right: 2rem;
+}
+.reservar-menu ul { list-style: none; padding: 0; margin: 0; }
+.reservar-menu li + li { border-top: 1px solid rgb(153 115 92 / 0.25); }
+.reservar-menu li[hidden] { display: none; }
+.reservar-menu__opcion {
+  display: grid; gap: 0.1rem;
+  padding: 0.85rem 0.25rem;
+  text-decoration: none;
+  transition: color 0.3s var(--ease);
+}
+.reservar-menu__opcion:hover .reservar-menu__sala,
+.reservar-menu__opcion:focus-visible .reservar-menu__sala { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--terra-bronce); }
+.reservar-menu__sala { font-size: var(--fs-0); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 400; }
+.reservar-menu__detalle { font-size: var(--fs--1); color: var(--terra-bronce); }
+.reservar-menu__nota { margin-top: var(--sp-1); }
+.reservar-menu__cerrar {
+  position: absolute; top: 0.4rem; right: 0.4rem;
+  width: 44px; height: 44px;
+  background: none; border: 0; cursor: pointer;
+  font-size: 1.6rem; line-height: 1; color: var(--terra-raiz);
+}
+@media (max-width: 599px) {
+  .reservar-menu {
+    left: 0; right: 0; bottom: 0; top: auto;
+    width: 100%;
+    padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+}
+
+/* ---------- Aviso de cookies ---------- */
+.cookies {
+  position: fixed; left: 50%; bottom: var(--gutter); z-index: 75;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--gutter)), 40rem);
+  display: grid; gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--terra-noche);
+  color: var(--terra-arena);
+  border: 1px solid rgb(195 150 117 / 0.35);
+  border-radius: 2px;
+  font-size: var(--fs--1);
+  line-height: 1.55;
+}
+.cookies[hidden] { display: none; }
+.cookies a { color: var(--terra-cobre); text-underline-offset: 3px; }
+.cookies__botones { display: flex; flex-wrap: wrap; gap: var(--sp-1); justify-content: flex-end; }
+.pie__cookies {
+  background: none; border: 0; padding: 12px 0; cursor: pointer;
+  font: inherit; color: inherit; text-decoration: underline;
+  text-decoration-color: var(--terra-bronce); text-underline-offset: 3px;
+}
+.pie__cookies[hidden] { display: none; }
