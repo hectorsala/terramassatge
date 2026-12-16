@@ -1236,7 +1236,6 @@ h1.hero__sub { font-family: var(--f-cuerpo); line-height: 1.5; letter-spacing: 0
 .reservar-menu__opcion:focus-visible .reservar-menu__sala { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--terra-bronce); }
 .reservar-menu__sala { font-size: var(--fs-0); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 400; }
 .reservar-menu__detalle { font-size: var(--fs--1); color: var(--terra-bronce); }
-.reservar-menu__nota { margin-top: var(--sp-1); }
 .reservar-menu__cerrar {
   position: absolute; top: 0.4rem; right: 0.4rem;
   width: 44px; height: 44px;
