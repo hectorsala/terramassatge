@@ -12,8 +12,15 @@
      ======================================================================== */
 
   var CONTACTO = {
-    // [CONFIRMAR] Si Booksy permite un enlace directo a "Quiromasaje" o a cada servicio, cámbialo aquí.
+    // Sala de Carcaixent (JL Loyal Barber Shop)
     booksy: 'https://booksy.com/es-es/41790_jl-loyal-barber-shop_barberia_57723_carcaixent',
+    // Sala de Alzira (Vallcanera Gallery). Mientras esté vacío, «Reservar en Alzira» abre WhatsApp.
+    // Cuando Vallcanera tenga los servicios de Héctor en Booksy, pega aquí su enlace:
+    // 'https://booksy.com/es-es/1310_vallcanera-gallery_barberia_57702_alzira'
+    booksyAlzira: '',
+    mapsAlzira: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Vallcanera Gallery, Avenida Luis Suñer 10, 46600 Alzira'),
+    // ID de medición de Google Analytics 4 (G-XXXXXXXXXX). Vacío = sin analítica ni aviso de cookies.
+    ga4: '',
     whatsapp: '34694240107',
     telefono: '+34694240107',
     telefonoVisible: '+34 694 24 01 07',
@@ -85,6 +92,7 @@
       case 'instagram': return CONTACTO.instagram;
       case 'facebook': return CONTACTO.facebook;
       case 'maps': return CONTACTO.maps;
+      case 'maps-alzira': return CONTACTO.mapsAlzira;
       case 'resena': return CONTACTO.resena;
     }
     return null;
@@ -160,60 +168,145 @@
     });
   });
 
-  /* ---------- Datos estructurados (JSON-LD) ---------- */
-  (function () {
-    var ld = {
-      '@context': 'https://schema.org',
-      '@type': 'HealthAndBeautyBusiness',
-      name: 'Terra Massatge',
-      description: 'Masajes personalizados en Carcaixent, junto a Alzira. Masaje relajante, descontracturante, deportivo y presoterapia.',
-      url: CONTACTO.web,
-      image: CONTACTO.web + 'assets/og-image.jpg',
-      logo: CONTACTO.web + 'assets/logo-terra.svg',
-      telephone: CONTACTO.telefono,
-      email: correo(),
-      founder: { '@type': 'Person', name: 'Héctor Salom', jobTitle: 'Quiromasajista' },
-      priceRange: '€€',
-      paymentAccepted: 'Efectivo, Bizum, Visa, Mastercard',
-      areaServed: ['Carcaixent', 'Alzira', 'La Ribera'].map(function (n) { return { '@type': 'City', name: n }; }),
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Calle de San Antonio, 57',
-        addressLocality: 'Carcaixent',
-        addressRegion: 'Valencia',
-        postalCode: '46740',
-        addressCountry: 'ES'
-      },
-      geo: { '@type': 'GeoCoordinates', latitude: CONTACTO.geo.lat, longitude: CONTACTO.geo.lng },
-      openingHoursSpecification: HORARIO.map(function (h) {
-        return { '@type': 'OpeningHoursSpecification', dayOfWeek: h.dias, opens: h.abre, closes: h.cierra };
-      }),
-      sameAs: [CONTACTO.instagram, CONTACTO.facebook, CONTACTO.maps],
-      potentialAction: {
-        '@type': 'ReserveAction',
-        target: { '@type': 'EntryPoint', urlTemplate: CONTACTO.booksy, actionPlatform: ['http://schema.org/DesktopWebPlatform', 'http://schema.org/MobileWebPlatform'] },
-        result: { '@type': 'Reservation', name: 'Reserva en Terra Massatge' }
-      },
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'Rituales Terra',
-        itemListElement: Object.keys(RITUALES).map(function (k) {
-          var r = RITUALES[k];
-          return {
-            '@type': 'Offer',
-            price: r.precio.toFixed(2),
-            priceCurrency: 'EUR',
-            itemOffered: { '@type': 'Service', name: r.nombre, description: r.desc }
-          };
-        })
-      }
-      // Sin aggregateRating: Google no permite marcar reseñas propias del negocio.
-    };
+  /* Los datos estructurados (JSON-LD) están escritos en el <head> de index.html. */
+
+  /* ---------- Sala de Alzira: Booksy cuando esté listo; mientras, WhatsApp ---------- */
+  var MENSAJE_ALZIRA = 'Hola Héctor, quiero reservar en Alzira (Vallcanera Gallery)';
+  function enlaceAlzira(ritual) {
+    if (CONTACTO.booksyAlzira) return CONTACTO.booksyAlzira;
+    return enlace('whatsapp', ritual ? MENSAJE_ALZIRA + ': ' + RITUALES[ritual].nombre : MENSAJE_ALZIRA);
+  }
+  document.querySelectorAll('a[data-sala="alzira"]').forEach(function (a) {
+    a.href = enlaceAlzira();
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
+  var detalleAlzira = document.querySelector('[data-detalle-alzira]');
+  if (detalleAlzira && CONTACTO.booksyAlzira) detalleAlzira.textContent = 'Vallcanera Gallery · Booksy';
+
+  /* ---------- Medición (Google Analytics 4, solo si se aceptan las cookies) ---------- */
+  function medir(evento, datos) {
+    if (typeof window.gtag === 'function') window.gtag('event', evento, datos || {});
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var origen = (a.closest('[id]') || {}).id || 'pagina';
+    var href = a.getAttribute('href') || '';
+    if (a.dataset.sala) medir('clic_reservar', { sala: a.dataset.sala, canal: /booksy/.test(href) ? 'booksy' : 'whatsapp', origen: origen });
+    else if (/wa\.me/.test(href)) medir('clic_whatsapp', { origen: origen });
+    else if (/^tel:/.test(href)) medir('clic_telefono', { origen: origen });
+    else if (/booksy/.test(href)) medir('clic_reservar', { sala: 'carcaixent', canal: 'booksy', origen: origen });
+  });
+
+  var avisoCookies = document.querySelector('[data-cookies]');
+  var botonPreferencias = document.querySelector('[data-cookies-abrir]');
+  function cargarAnalytics() {
+    if (window.gtag || !CONTACTO.ga4) return;
     var s = document.createElement('script');
-    s.type = 'application/ld+json';
-    s.textContent = JSON.stringify(ld);
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + CONTACTO.ga4;
     document.head.appendChild(s);
-  })();
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', CONTACTO.ga4, { anonymize_ip: true });
+  }
+  function eleccionCookies() {
+    try { return localStorage.getItem('terra-cookies'); } catch (err) { return null; }
+  }
+  function guardarCookies(valor) {
+    try { localStorage.setItem('terra-cookies', valor); } catch (err) {}
+    avisoCookies.hidden = true;
+    if (valor === 'si') cargarAnalytics();
+    else if (window.gtag) window.location.reload(); // retirar el consentimiento: recargar sin Analytics
+  }
+  if (CONTACTO.ga4 && avisoCookies) {
+    botonPreferencias.hidden = false;
+    var eleccion = eleccionCookies();
+    if (eleccion === 'si') cargarAnalytics();
+    else if (eleccion !== 'no') avisoCookies.hidden = false;
+    avisoCookies.querySelector('[data-cookies-si]').addEventListener('click', function () { guardarCookies('si'); });
+    avisoCookies.querySelector('[data-cookies-no]').addEventListener('click', function () { guardarCookies('no'); });
+    botonPreferencias.addEventListener('click', function () { avisoCookies.hidden = false; });
+  }
+
+  /* ---------- Botón «Reservar»: abre un desplegable con las dos salas y WhatsApp ----------
+     Sin JavaScript, los botones llevan a «Dónde nos encuentras», con los mismos enlaces. */
+  var menuReserva = document.querySelector('[data-reservar-menu]');
+  var opcionAlzira = menuReserva.querySelector('[data-opcion-alzira]');
+  var enlaceAlziraMenu = opcionAlzira.querySelector('a');
+  var whatsappMenu = menuReserva.querySelector('[data-reservar-whatsapp]');
+  var disparador = null;
+  var scrollAlAbrir = 0;
+
+  function colocarReserva() {
+    if (!disparador) return;
+    if (window.innerWidth < 600) { menuReserva.style.top = menuReserva.style.left = ''; return; }
+    var r = disparador.getBoundingClientRect();
+    var ancho = menuReserva.offsetWidth;
+    var alto = menuReserva.offsetHeight;
+    var izquierda = Math.min(Math.max(16, r.left + r.width / 2 - ancho / 2), window.innerWidth - ancho - 16);
+    var arriba = r.bottom + 8;
+    if (arriba + alto > window.innerHeight - 16 && r.top - alto - 8 > 16) arriba = r.top - alto - 8;
+    menuReserva.style.left = izquierda + 'px';
+    menuReserva.style.top = arriba + 'px';
+  }
+  function abrirReserva(boton) {
+    var ritual = boton.dataset.ritualReserva;
+    disparador = boton;
+    opcionAlzira.hidden = boton.hasAttribute('data-solo-carcaixent');
+    enlaceAlziraMenu.href = enlaceAlzira(ritual);
+    whatsappMenu.href = enlace('whatsapp', ritual ? 'Hola Héctor, quiero reservar el ritual ' + RITUALES[ritual].nombre : null);
+    menuReserva.hidden = false;
+    scrollAlAbrir = window.scrollY;
+    colocarReserva();
+    boton.setAttribute('aria-expanded', 'true');
+    menuReserva.querySelector('a').focus({ preventScroll: true });
+  }
+  function cerrarReserva(devolverFoco) {
+    if (menuReserva.hidden) return;
+    menuReserva.hidden = true;
+    if (disparador) {
+      disparador.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) disparador.focus({ preventScroll: true });
+    }
+    disparador = null;
+  }
+  document.querySelectorAll('[data-reservar]').forEach(function (boton) {
+    boton.setAttribute('role', 'button');
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.setAttribute('aria-expanded', 'false');
+    boton.setAttribute('aria-controls', 'reservar-menu');
+    boton.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (disparador === boton) { cerrarReserva(true); return; }
+      cerrarReserva(false);
+      // Desde el menú móvil, primero se cierra ese menú
+      if (boton.closest('[data-menu]')) {
+        var cerrarMovil = document.querySelector('[data-menu-cerrar]');
+        if (cerrarMovil) cerrarMovil.click();
+        boton = document.querySelector('.nav__reservar') || boton;
+      }
+      abrirReserva(boton);
+    });
+  });
+  menuReserva.querySelector('[data-reservar-cerrar]').addEventListener('click', function () { cerrarReserva(true); });
+  menuReserva.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { setTimeout(function () { cerrarReserva(false); }, 0); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!menuReserva.hidden && !menuReserva.contains(e.target)) cerrarReserva(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') cerrarReserva(true);
+  });
+  window.addEventListener('resize', colocarReserva);
+  // Si se desplaza la página con el menú abierto (más de un poco), se cierra
+  window.addEventListener('scroll', function () {
+    if (!menuReserva.hidden && window.innerWidth >= 600 && Math.abs(window.scrollY - scrollAlAbrir) > 80) cerrarReserva(false);
+  }, { passive: true });
 
   /* ===========================================================================
      INTERFAZ
@@ -450,19 +543,6 @@
   cajaResenas.addEventListener('scroll', comprobarResenas, { passive: true });
   window.addEventListener('resize', comprobarResenas);
   comprobarResenas();
-
-  /* ---------- Mapa: se carga solo si el usuario lo pide ---------- */
-  var botonMapa = document.querySelector('[data-mapa-cargar]');
-  botonMapa.addEventListener('click', function () {
-    var iframe = document.createElement('iframe');
-    iframe.src = 'https://www.google.com/maps?q=' + CONTACTO.geo.lat + ',' + CONTACTO.geo.lng + '&z=17&output=embed';
-    iframe.title = 'Mapa: Terra Massatge, Calle de San Antonio 57, Carcaixent';
-    iframe.loading = 'lazy';
-    iframe.referrerPolicy = 'no-referrer-when-downgrade';
-    iframe.setAttribute('allowfullscreen', '');
-    botonMapa.replaceWith(iframe);
-    iframe.focus();
-  });
 
   if (!motion) return;
 
